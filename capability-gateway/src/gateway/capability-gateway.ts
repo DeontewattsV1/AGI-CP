@@ -12,6 +12,16 @@ import {
   type ImportedAdjudication,
   type PolicySnapshot,
 } from "../auth/issuer-policy.ts";
+import {
+  collectEvidence,
+  decideEvidence,
+  type EvidenceWindow,
+  type Observation,
+} from "../auth/evidence.ts";
+import {
+  verifyIssuerProof,
+  type IssuerProof,
+} from "../auth/issuer-proof.ts";
 import type {
   Capability,
   CapabilityDecision,
@@ -31,6 +41,10 @@ export interface VerificationContext {
   capabilityRequest?: CapabilityRequest | null;
   policySnapshot?: PolicySnapshot | null;
   importedAdjudication?: ImportedAdjudication | null;
+  evidenceWindow?: EvidenceWindow | null;
+  observations?: Observation[];
+  issuerProof?: IssuerProof | null;
+  issuerProofKey?: string | null;
   delegation?: Delegation | null;
   capability?: Capability | null;
   requestedScope?: string;
@@ -96,6 +110,15 @@ export async function authorizeCapability(
     if (!verifySignature(envelope, ctx.resolvedKey)) {
       return deny("INVALID_SIGNATURE", envelope, capability.id);
     }
+    const proof = verifyIssuerProof(ctx.issuerProof, {
+      requestId: envelope.requestId,
+      subject: envelope.subject,
+      capability: capability.id,
+      key: ctx.issuerProofKey ?? ctx.resolvedKey,
+    });
+    if (proof !== "ok") {
+      return deny(proof, envelope, capability.id);
+    }
     const policy = evaluateIssuerPolicy({
       capability,
       requestedScope: ctx.requestedScope,
@@ -156,6 +179,21 @@ export async function authorizeCapability(
     }
     if (att.expiresAt !== undefined && now > att.expiresAt) {
       return deny("DEPLOYMENT_ATTESTATION_EXPIRED", envelope, capability.id);
+    }
+  }
+  if (ctx.evidenceWindow) {
+    const slots = collectEvidence(ctx.evidenceWindow, ctx.observations ?? []);
+    const evidence = decideEvidence(slots);
+    if (evidence === "EVIDENCE_FAILED") {
+      return deny("EVIDENCE_FAILED", envelope, capability.id);
+    }
+    if (evidence !== "ok") {
+      return {
+        decision: "INDETERMINATE",
+        reason: "EVIDENCE_UNVERIFIABLE",
+        requestId: envelope.requestId,
+        capabilityId: capability.id,
+      };
     }
   }
   if (ctx.extraVerifier) {
