@@ -178,7 +178,7 @@ resolver and cannot authorize invocations.
 
 The HTTP body supplies only `envelope`, `capabilityRequest`, and
 `requestedScope`. The resolver must look up issuer/agent keys, issuer role,
-delegation, and deployment attestation in trusted server-owned stores, and
+delegation, issuer proof and its verification key, and deployment attestation in trusted server-owned stores, and
 supply a current issuer policy evaluation and any verified imported adjudication.
 It must bind those records to the submitted identities, capability, scope, and
 delegation ID. Request data is untrusted: do not construct an approving policy
