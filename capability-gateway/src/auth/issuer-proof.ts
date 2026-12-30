@@ -50,8 +50,10 @@ export function verifyIssuerProof(
   if (!expected.key || !proof.signature) return "ISSUER_PROOF_INVALID";
   const expectedSig = signIssuerProof(proof, expected.key);
   if (expectedSig.length !== proof.signature.length) return "ISSUER_PROOF_INVALID";
-  if (!timingSafeEqual(Buffer.from(expectedSig), Buffer.from(proof.signature))) {
-    return "ISSUER_PROOF_INVALID";
-  }
+  const expectedSig = signIssuerProof(proof, expected.key);
+  const expectedBytes = Buffer.from(expectedSig, "utf8");
+  const givenBytes = Buffer.from(proof.signature, "utf8");
+  if (expectedBytes.length !== givenBytes.length) return "ISSUER_PROOF_INVALID";
+  if (!timingSafeEqual(expectedBytes, givenBytes)) {
   return "ok";
 }
