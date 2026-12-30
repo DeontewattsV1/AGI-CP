@@ -11,5 +11,5 @@ For request `r` and observation window `W_r`:
 1. The required observer set is fixed before evaluation.
 2. A missing expected observation is `UNVERIFIABLE`. It stays in the slot list.
 3. Implementations MUST NOT delete `UNVERIFIABLE`, `UNKNOWN`, `STALE`, or `CONFLICTING` slots to reach ALLOW.
-4. `FAILED` ⇒ DENY. Any non-`SATISFIED` required slot ⇒ not ALLOW (`INDETERMINATE` / `EVIDENCE_UNVERIFIABLE`).
+4. If any required slot is `FAILED`, the decision is `DENY`. Otherwise, any non-`SATISFIED` required slot ⇒ `INDETERMINATE` (`EVIDENCE_UNVERIFIABLE`); no such set is `ALLOW`.
 5. Evidence commitments authenticate integrity, not truth.
