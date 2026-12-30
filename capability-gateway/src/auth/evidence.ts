@@ -45,7 +45,7 @@ export function collectEvidence(
       return { observerId, state: "UNVERIFIABLE" };
     }
     if (matches.some((o) => o.state === "FAILED")) {
-      return { observerId, state: "FAILED", observation: matches[0] };
+      return { observerId, state: "FAILED", observation: matches.find((o) => o.state === "FAILED") };
     }
     if (matches.length > 1 && new Set(matches.map((m) => m.state)).size > 1) {
       return { observerId, state: "CONFLICTING", observation: matches[0] };
