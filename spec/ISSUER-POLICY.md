@@ -19,7 +19,7 @@ PolicySnapshot {
 ## Rules
 
 1. A valid issuer envelope signature is not policy.
-2. An imported ALLOW adjudication without a fresh ISSUER_EVALUATION snapshot is ISSUER_SIGNATURE_ORACLE.
-3. Missing snapshot is POLICY_NOT_REEVALUATED.
+2. An imported ALLOW adjudication with no ISSUER_EVALUATION snapshot, or with a snapshot from another source, is ISSUER_SIGNATURE_ORACLE.
+3. A missing snapshot without an imported ALLOW adjudication is POLICY_NOT_REEVALUATED; a stale or malformed issuer snapshot is also POLICY_NOT_REEVALUATED.
 4. Any required predicate not strictly true is POLICY_DENIED.
 5. Policy version must match the current published version.
