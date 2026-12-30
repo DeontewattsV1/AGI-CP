@@ -17,4 +17,4 @@ Passing tests are reference-implementation properties.
 
 ## Independence that is earned
 
-The protocol now has a kernel, a revocation path, a visible surface, and a runtime observer. The next unused MUST after that stack is signed `CAPABILITY_REQUEST` — the agent must sign for what it asks.
+The protocol now has a kernel, a revocation path, a visible surface, and a runtime observer. Signed `CAPABILITY_REQUEST` is enforced — the agent signs for what it asks.
